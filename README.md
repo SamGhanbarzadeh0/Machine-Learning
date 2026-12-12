@@ -7,14 +7,14 @@ This repository contains mathematical derivations and Python implementations of 
 | Project | Methods | Core notebooks | Status |
 | --- | --- | ---: | --- |
 | [01- Support Vector Machines and Regression](01-%20Support%20Vector%20Machines%20and%20Regression/) | Convex duality, SMO, linear and kernel SVMs, multiclass classification, epsilon-SVR | 6 | Available |
-| 02- Statistical Learning and Discriminant Analysis | Bayesian decision theory, MLE and MAP, Gaussian discriminants, Fisher LDA, covariance shrinkage, KNN | 4 | Planned |
-| 03- Generalized Linear Models | Linear, logistic, multinomial and Poisson regression, regularization, point-process GLMs | 4 | Planned |
-| 04- Latent Variable Models and Subspace Methods | PCA, PPCA, factor analysis, EM, GMM, ICA, CCA, reduced-rank regression, dPCA, PCR and PLS | 4 | Planned |
-| 05- Bayesian Inference and State Space Models | Posterior inference, HMMs, GLM-HMMs, Kalman filtering, RTS smoothing, particle filtering, variational inference and MCMC | 5 | Planned |
-| 06- Riemannian Machine Learning | SPD covariance geometry, AIRM, Log-Euclidean and Bures-Wasserstein distances, Riemannian means, tangent-space classification | 4 | Planned |
-| 07- Gaussian Processes and Bayesian Optimization | GP regression and classification, marginal likelihood, predictive uncertainty, expected improvement and UCB | 3 | Planned |
-| 08- Decision Trees and Ensemble Learning | CART, random forests, bagging, AdaBoost and gradient boosting | 2 | Planned |
-| 09- Neural Networks and Numerical Optimization | MLPs, backpropagation, gradient-based optimization, RNNs, BPTT and autoencoders | 3 | Planned |
+| [02- Statistical Learning and Discriminant Analysis](02-%20Statistical%20Learning%20and%20Discriminant%20Analysis/) | Bayesian decision theory, MLE and MAP, Gaussian discriminants, Fisher LDA, covariance shrinkage, KNN | 4 | Planned |
+| [03- Generalized Linear Models](03-%20Generalized%20Linear%20Models/) | Linear, logistic, multinomial and Poisson regression, regularization, point-process GLMs | 4 | Planned |
+| [04- Latent Variable Models and Subspace Methods](04-%20Latent%20Variable%20Models%20and%20Subspace%20Methods/) | PCA, PPCA, factor analysis, EM, GMM, ICA, CCA, reduced-rank regression, dPCA, PCR and PLS | 4 | Planned |
+| [05- Bayesian Inference and State Space Models](05-%20Bayesian%20Inference%20and%20State%20Space%20Models/) | Posterior inference, HMMs, GLM-HMMs, Kalman filtering, RTS smoothing, particle filtering, variational inference and MCMC | 5 | Planned |
+| [06- Riemannian Machine Learning](06-%20Riemannian%20Machine%20Learning/) | SPD covariance geometry, AIRM, Log-Euclidean and Bures-Wasserstein distances, Riemannian means, tangent-space classification | 4 | Planned |
+| [07- Gaussian Processes and Bayesian Optimization](07-%20Gaussian%20Processes%20and%20Bayesian%20Optimization/) | GP regression and classification, marginal likelihood, predictive uncertainty, expected improvement and UCB | 3 | Planned |
+| [08- Decision Trees and Ensemble Learning](08-%20Decision%20Trees%20and%20Ensemble%20Learning/) | CART, random forests, bagging, AdaBoost and gradient boosting | 2 | Planned |
+| [09- Neural Networks and Numerical Optimization](09-%20Neural%20Networks%20and%20Numerical%20Optimization/) | MLPs, backpropagation, gradient-based optimization, RNNs, BPTT and autoencoders | 3 | Planned |
 
 The current collection begins with six notebooks on support vector methods. The remaining eight studies define the planned scope, with 35 core notebooks in total.
 
