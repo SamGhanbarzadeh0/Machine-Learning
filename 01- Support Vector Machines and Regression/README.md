@@ -18,7 +18,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | Notebook | Content |
 | --- | --- |
 | [01 - Optimization and duality](Notebooks/01-%20Optimization%20And%20Duality.ipynb) | Linear and quadratic programming, [Lagrange duality](#optimization-and-duality) |
-| [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, soft margins and regularization |
+| [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, [soft margins and regularization](#linear-svm) |
 | [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, XOR and rings |
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
@@ -43,6 +43,25 @@ The equality constraint in the linear program reduces the feasible set to a line
 ![Primal and Lagrange dual objective functions](Figures/Primal%20Dual%20Objectives.png)
 
 For the scalar problem $\min x^2$ subject to $x\geq1$, the primal minimum occurs at $x=1$ and the dual maximum at $\alpha=2$. Both objective values equal 1, and the stationarity and complementary slackness residuals are zero.
+
+## Linear SVM
+
+[Notebook 02](Notebooks/02-%20Linear%20SVM.ipynb) solves the soft-margin dual problem by sequential minimal optimization. On six separable observations, the recovered weight vector is $(1,0)$ and the margin width is 2. The primal and dual objectives both equal 0.5.
+
+![Linear decision boundary and margins on separable data](Figures/Linear%20SVM%20Separable%20Margin.png)
+
+The second experiment uses two overlapping Gaussian classes with 60 training and 20 test observations. Four values of $C$ are fitted to the same training sample.
+
+![Decision boundaries and margins for four values of C](Figures/Linear%20SVM%20Margin%20Tradeoff.png)
+
+| $C$ | Margin width | Support vectors | Mean training slack | Test accuracy |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.05 | 2.3831 | 49 | 0.5488 | 0.95 |
+| 0.5 | 1.3785 | 34 | 0.4676 | 0.90 |
+| 5 | 1.0899 | 30 | 0.4559 | 0.90 |
+| 50 | 1.0875 | 29 | 0.4559 | 0.90 |
+
+The margin narrows with increasing $C$, and fewer training points retain nonzero dual coefficients. The decision boundary changes little between $C=5$ and $C=50$. Test accuracy is measured on a single synthetic split.
 
 ## Nu support vector machines and regression
 
