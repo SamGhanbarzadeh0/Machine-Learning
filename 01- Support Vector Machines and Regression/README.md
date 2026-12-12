@@ -1,6 +1,6 @@
 # Support Vector Machines and Regression
 
-Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, and epsilon-insensitive regression. The solvers use sequential minimal optimization and pairwise updates for the fixed-mass nu formulations. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
+Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, epsilon-insensitive regression, and one-class novelty detection. The solvers use sequential minimal optimization and pairwise updates for the fixed-mass nu formulations. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
 
 ## Mathematical methods
 
@@ -23,6 +23,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
 | [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
+| [07 - One-class SVM and anomaly detection](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) | Support estimation, kernel geometry and [training contamination](#one-class-svm-and-anomaly-detection) |
 | [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
 
 The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
@@ -64,6 +65,42 @@ The working-set gap falls to the specified tolerance in both experiments. The no
 | Constraint residual | 1.11e-16 | 7.11e-15 |
 
 The [classification results](Results/nu_svc_synthetic.csv) and [regression results](Results/nu_svr_synthetic.csv) contain the per-setting metrics and solver diagnostics. The [32 numerical tests](Tests/test_nu_svm.py) cover reference agreement, kernel choices, constraints and degenerate solutions. The experiments are synthetic; medical evaluation is reserved for Notebook 12.
+
+## One-class SVM and anomaly detection
+
+[Notebook 07](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) estimates the support of a reference distribution by separating its feature vectors from the origin. The [NumPy solver](Code/one_class_svm.py) minimizes the quadratic dual objective by pairwise updates with $\sum_i\alpha_i=1$ and $0\leq\alpha_i\leq1/(\nu n)$. The decision threshold is recovered from the KKT conditions.
+
+### Novelty detection
+
+The reference sample consists of 180 points drawn from a ring with uniform angle and Gaussian radius (mean 2, standard deviation 0.15; seed 42). The independent test sample contains 160 normal points, 40 inner anomalies and 40 outer anomalies. The first experiment fixes the Gaussian width at $\sigma=0.45$ and varies $\nu$ from 0.06 to 0.36.
+
+![One-class SVM decision regions](Figures/One%20Class%20SVM%20Decision%20Regions.png)
+
+The first two values of $\nu$ produce the same boundary because the coefficient cap is inactive. Larger values reject more normal test points while retaining full recall for both anomaly groups.
+
+### Kernel geometry
+
+At $\nu=0.12$, three Gaussian widths are compared with a linear kernel and a centroid-distance baseline. The narrow Gaussian kernel leaves gaps along the ring. The linear solution has nearly zero scores because the origin lies inside the convex hull of the training sample.
+
+![Decision regions for Gaussian and linear kernels](Figures/One%20Class%20SVM%20Kernel%20Geometry.png)
+
+The centroid-distance baseline misses all inner anomalies. A nonlinear boundary can reject observations on either side of the ring.
+
+### Training contamination
+
+With $\nu=0.12$ and $\sigma=0.45$, replacing normal training points with anomalies changes the fitted boundary. Each fit uses 180 observations and the same test sample. Inner-anomaly recall deteriorates more rapidly than outer-anomaly recall.
+
+![Effect of training contamination on the decision boundary](Figures/One%20Class%20SVM%20Training%20Contamination.png)
+
+| Training contamination | AUROC | Average precision | Balanced accuracy | Inner recall | Outer recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0% | 1.0000 | 1.0000 | 0.8844 | 1.00 | 1.00 |
+| 10% | 0.8707 | 0.8497 | 0.7781 | 0.60 | 0.95 |
+| 20% | 0.7213 | 0.7408 | 0.6969 | 0.45 | 0.90 |
+
+The Gaussian fits agree with scikit-learn on test labels and support sets. The maximum absolute difference between normalized decision scores is below $4\times10^{-9}$. The [22 numerical tests](Tests/test_one_class_svm.py) also examine feasible coefficients, threshold recovery and degenerate solutions.
+
+The [experiment results](Results/one_class_svm_synthetic.csv), [centroid comparison](Results/one_class_svm_centroid.csv) and [threshold-based intervals](Results/one_class_svm_bootstrap.csv) accompany the notebook. The intervals condition on a single fitted boundary and the observed test groups. These experiments use simulated anomalies; a medical novelty study requires a defined reference population and an independent anomaly definition.
 
 ## Dermatology classification
 
@@ -112,7 +149,7 @@ git clone https://github.com/SamGhanbarzadeh0/Machine-Learning.git
 cd "Machine-Learning/01- Support Vector Machines and Regression"
 python -m pip install jupyter numpy pandas matplotlib tqdm pytest scikit-learn==1.6.1
 python -m unittest discover -s Tests -v
-python -m pytest Tests/test_nu_svm.py -q
+python -m pytest Tests/test_nu_svm.py Tests/test_one_class_svm.py -q
 jupyter notebook
 ```
 
