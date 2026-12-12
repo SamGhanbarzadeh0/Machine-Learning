@@ -1,6 +1,6 @@
 # Support Vector Machines and Regression
 
-Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, and epsilon-insensitive regression. The solvers use sequential minimal optimization and are evaluated on UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
+Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, and epsilon-insensitive regression. The solvers use sequential minimal optimization and pairwise updates for the fixed-mass nu formulations. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
 
 ## Mathematical methods
 
@@ -22,9 +22,52 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, XOR and rings |
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
+| [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
 | [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
 
 The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
+
+## Nu support vector machines and regression
+
+[Notebook 06](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) uses a fixed-mass dual formulation for $\nu$-SVC and $\nu$-SVR. In classification, each class carries multiplier mass $\nu/2$ under the normalized cap $1/n$. In regression, the two multiplier groups each carry mass $Cn\nu/2$, and the tube half-width $\epsilon$ is recovered from the optimality conditions. Both solvers use pairwise coordinate updates in [nu_svm.py](Code/nu_svm.py).
+
+### Classification
+
+A two-moons sample contains 140 observations, with 105 for training and 35 for testing. The split is stratified (seed 42), and the Gaussian kernel has $\sigma=0.6$. As $\nu$ increases from 0.25 to 0.85, more training observations become support vectors.
+
+![Decision boundaries at nu 0.25 and 0.85](Figures/Nu%20SVC%20Decision%20Boundaries.png)
+
+The solid contour marks the decision boundary, the dashed contours mark the normalized margins, and circles identify support vectors.
+
+![Support-vector and margin-error fractions](Figures/Nu%20SVC%20Fraction%20Bounds.png)
+
+All four fits satisfy the observed bounds on the training fractions. Their test labels agree with scikit-learn in every case, with a maximum absolute difference of $7.55\times10^{-8}$ between normalized decision scores. The feasibility examples also examine an imbalanced sample and coincident inputs.
+
+### Regression
+
+The regression sample contains 84 observations of a sine function with Gaussian noise (standard deviation 0.12). With 63 training and 21 test observations, the experiments hold $C=1$ and $\sigma=0.8$ fixed while varying $\nu$.
+
+![Regression functions and insensitive tubes](Figures/Nu%20SVR%20Regression%20Tubes.png)
+
+Increasing $\nu$ narrows the insensitive tube. At $\nu=0.95$, the learned $\epsilon$ is close to zero, and every training observation has a nonzero regression coefficient.
+
+![Learned epsilon and regression training fractions](Figures/Nu%20SVR%20Tube%20Width%20and%20Fractions.png)
+
+The test MAE ranges from 0.0862 to 0.0977 across the five settings. The largest absolute prediction difference from scikit-learn is $2.88\times10^{-7}$.
+
+### Numerical convergence
+
+The working-set gap falls to the specified tolerance in both experiments. The notebook also examines the equivalent C-SVC and epsilon-SVR problems and includes analytic examples with zero margin or zero tube width.
+
+![Working-set convergence for nu-SVC and nu-SVR](Figures/Nu%20SVM%20Working%20Set%20Convergence.png)
+
+| Diagnostic (maximum over the fitted models) | Nu-SVC | Nu-SVR |
+| --- | ---: | ---: |
+| KKT residual | 6.52e-10 | 6.23e-08 |
+| Absolute primal-dual gap | 1.42e-11 | 1.68e-07 |
+| Constraint residual | 1.11e-16 | 7.11e-15 |
+
+The [classification results](Results/nu_svc_synthetic.csv) and [regression results](Results/nu_svr_synthetic.csv) contain the per-setting metrics and solver diagnostics. The [32 numerical tests](Tests/test_nu_svm.py) cover reference agreement, kernel choices, constraints and degenerate solutions. The experiments are synthetic; medical evaluation is reserved for Notebook 12.
 
 ## Dermatology classification
 
@@ -71,8 +114,9 @@ Clone the repository and enter the project directory.
 ```bash
 git clone https://github.com/SamGhanbarzadeh0/Machine-Learning.git
 cd "Machine-Learning/01- Support Vector Machines and Regression"
-python -m pip install jupyter numpy pandas matplotlib tqdm scikit-learn==1.6.1
+python -m pip install jupyter numpy pandas matplotlib tqdm pytest scikit-learn==1.6.1
 python -m unittest discover -s Tests -v
+python -m pytest Tests/test_nu_svm.py -q
 jupyter notebook
 ```
 
