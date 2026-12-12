@@ -19,7 +19,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | --- | --- |
 | [01 - Optimization and duality](Notebooks/01-%20Optimization%20And%20Duality.ipynb) | Linear and quadratic programming, [Lagrange duality](#optimization-and-duality) |
 | [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, [soft margins and regularization](#linear-svm) |
-| [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, XOR and rings |
+| [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, [XOR and rings](#kernel-svm) |
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
 | [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
@@ -62,6 +62,36 @@ The second experiment uses two overlapping Gaussian classes with 60 training and
 | 50 | 1.0875 | 29 | 0.4559 | 0.90 |
 
 The margin narrows with increasing $C$, and fewer training points retain nonzero dual coefficients. The decision boundary changes little between $C=5$ and $C=50$. Test accuracy is measured on a single synthetic split.
+
+## Kernel SVM
+
+[Notebook 03](Notebooks/03-%20Kernel%20SVM.ipynb) extends SMO to polynomial and Gaussian kernels. The degree-two polynomial kernel is compared with its explicit six-dimensional feature map. The two inner products agree to floating-point precision.
+
+### XOR
+
+The XOR sample contains 64 points in four Gaussian clusters. With 48 training and 16 test observations (seed 2026), the linear, quadratic and Gaussian classifiers use $C=10$.
+
+![Linear, polynomial and Gaussian decision regions for XOR](Figures/Kernel%20SVM%20XOR.png)
+
+The cross term in the quadratic feature map separates the alternating quadrants. Both nonlinear classifiers correctly label all 16 test points.
+
+### Concentric rings
+
+The ring sample contains 80 points, split into 60 training and 20 test observations (seed 2027). The Gaussian bandwidth varies while $C$ remains fixed at 10.
+
+![Linear and Gaussian decision regions for concentric rings](Figures/Kernel%20SVM%20Concentric%20Rings.png)
+
+| Dataset | Kernel | Test accuracy | Support vectors |
+| --- | --- | ---: | ---: |
+| XOR | Linear | 0.6875 | 46 |
+| XOR | Polynomial ($d=2$) | 1.00 | 4 |
+| XOR | RBF ($\sigma=0.5$) | 1.00 | 17 |
+| Rings | Linear | 0.50 | 47 |
+| Rings | RBF ($\sigma=0.15$) | 0.95 | 51 |
+| Rings | RBF ($\sigma=0.5$) | 0.95 | 14 |
+| Rings | RBF ($\sigma=2.5$) | 1.00 | 37 |
+
+The intermediate Gaussian bandwidth uses the fewest support vectors on the rings. The broader kernel also separates both rings on the held-out sample. All seven fits have KKT residuals below $10^{-3}$; these comparisons use synthetic data and one split per dataset.
 
 ## Nu support vector machines and regression
 
