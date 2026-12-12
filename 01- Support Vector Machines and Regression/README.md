@@ -20,7 +20,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [01 - Optimization and duality](Notebooks/01-%20Optimization%20And%20Duality.ipynb) | Linear and quadratic programming, [Lagrange duality](#optimization-and-duality) |
 | [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, [soft margins and regularization](#linear-svm) |
 | [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, [XOR and rings](#kernel-svm) |
-| [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
+| [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | [OVO voting and OVR decision scores](#multiclass-svm) |
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
 | [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
 | [07 - One-class SVM and anomaly detection](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) | Support estimation, kernel geometry and [training contamination](#one-class-svm-and-anomaly-detection) |
@@ -92,6 +92,33 @@ The ring sample contains 80 points, split into 60 training and 20 test observati
 | Rings | RBF ($\sigma=2.5$) | 1.00 | 37 |
 
 The intermediate Gaussian bandwidth uses the fewest support vectors on the rings. The broader kernel also separates both rings on the held-out sample. All seven fits have KKT residuals below $10^{-3}$; these comparisons use synthetic data and one split per dataset.
+
+## Multiclass SVM
+
+[Notebook 04](Notebooks/04-%20Multiclass%20SVM.ipynb) compares one-vs-one (OVO) and one-vs-rest (OVR) classification using the binary SMO solver. OVO fits $k(k-1)/2$ classifiers and resolves tied votes by summing signed margins. OVR fits $k$ classifiers and selects the largest decision score.
+
+### Gaussian classes
+
+Three Gaussian clusters contain 72 observations, split into 54 training and 18 test points (seed 2026). The linear OVO and OVR classifiers both classify every test observation correctly, although their decision regions differ.
+
+![OVO and OVR decision regions for three Gaussian classes](Figures/Multiclass%20SVM%20Gaussian%20Regions.png)
+
+### Concentric classes
+
+Four concentric rings contain 112 observations, with 84 for training and 28 for testing (seed 2027). The comparison uses $C=10$ and a Gaussian bandwidth of $\sigma=0.7$. Crosses indicate held-out observations in both figures.
+
+![Multiclass decision regions for linear and Gaussian kernels](Figures/Multiclass%20SVM%20Concentric%20Rings.png)
+
+| Dataset | Strategy | Kernel | Test accuracy | Macro-F1 |
+| --- | --- | --- | ---: | ---: |
+| Gaussian | OVO | Linear | 1.0000 | 1.0000 |
+| Gaussian | OVR | Linear | 1.0000 | 1.0000 |
+| Rings | OVO | Linear | 0.2857 | 0.2534 |
+| Rings | OVO | RBF | 0.9643 | 0.9641 |
+| Rings | OVR | Linear | 0.2857 | 0.1681 |
+| Rings | OVR | RBF | 0.9643 | 0.9641 |
+
+Both Gaussian-kernel classifiers misclassify the same single observation from the third ring. The linear decision regions fail to follow the radial class structure. The maximum component KKT residual stays below the solver tolerance of $10^{-3}$ in all six fits. The results describe two simulated samples; the six-class Dermatology comparison is in Notebook 12.
 
 ## Nu support vector machines and regression
 
