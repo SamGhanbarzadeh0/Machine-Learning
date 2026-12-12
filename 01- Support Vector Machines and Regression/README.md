@@ -11,7 +11,7 @@ $$
 \qquad 0\leq\alpha_i\leq C,\quad \sum_i\alpha_i y_i=0.
 $$
 
-Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on the RKHS weight vector. The implementations include linear, polynomial and Gaussian kernels. Small numerical examples examine feature maps, margins, primal-dual agreement and support-vector coefficients.
+Epsilon-SVR uses the loss max(0, |y − f(x)| − ε) and a quadratic penalty on the RKHS weight vector. The implementations include linear, polynomial and Gaussian kernels. Small numerical examples examine feature maps, margins, primal-dual agreement and support-vector coefficients.
 
 ## Notebooks
 
@@ -38,30 +38,30 @@ The benchmark retains its numerical tables and links to the original PNG and SVG
 
 ![Feasible sets and objective contours for linear and quadratic programming](Figures/Optimization%20Feasible%20Regions.png)
 
-The equality constraint in the linear program reduces the feasible set to a line segment, with the minimum at one endpoint. The quadratic program reaches its minimum at the intersection of $x_1+x_2=2$ and $-x_1+2x_2=2$.
+The equality constraint in the linear program reduces the feasible set to a line segment, with the minimum at one endpoint. The quadratic program reaches its minimum at the intersection of x₁ + x₂ = 2 and −x₁ + 2x₂ = 2.
 
 ![Primal and Lagrange dual objective functions](Figures/Primal%20Dual%20Objectives.png)
 
-For the scalar problem $\min x^2$ subject to $x\geq1$, the primal minimum occurs at $x=1$ and the dual maximum at $\alpha=2$. Both objective values equal 1, and the stationarity and complementary slackness residuals are zero.
+For the scalar problem min x² subject to x ≥ 1, the primal minimum occurs at x = 1 and the dual maximum at α = 2. Both objective values equal 1, and the stationarity and complementary slackness residuals are zero.
 
 ## Linear SVM
 
-[Notebook 02](Notebooks/02-%20Linear%20SVM.ipynb) solves the soft-margin dual problem by sequential minimal optimization. On six separable observations, the recovered weight vector is $(1,0)$ and the margin width is 2. The primal and dual objectives both equal 0.5.
+[Notebook 02](Notebooks/02-%20Linear%20SVM.ipynb) solves the soft-margin dual problem by sequential minimal optimization. On six separable observations, the recovered weight vector is (1, 0) and the margin width is 2. The primal and dual objectives both equal 0.5.
 
 ![Linear decision boundary and margins on separable data](Figures/Linear%20SVM%20Separable%20Margin.png)
 
-The second experiment uses two overlapping Gaussian classes with 60 training and 20 test observations. Four values of $C$ are fitted to the same training sample.
+The second experiment uses two overlapping Gaussian classes with 60 training and 20 test observations. Four values of C are fitted to the same training sample.
 
 ![Decision boundaries and margins for four values of C](Figures/Linear%20SVM%20Margin%20Tradeoff.png)
 
-| $C$ | Margin width | Support vectors | Mean training slack | Test accuracy |
+| C | Margin width | Support vectors | Mean training slack | Test accuracy |
 | ---: | ---: | ---: | ---: | ---: |
 | 0.05 | 2.3831 | 49 | 0.5488 | 0.95 |
 | 0.5 | 1.3785 | 34 | 0.4676 | 0.90 |
 | 5 | 1.0899 | 30 | 0.4559 | 0.90 |
 | 50 | 1.0875 | 29 | 0.4559 | 0.90 |
 
-The margin narrows with increasing $C$, and fewer training points retain nonzero dual coefficients. The decision boundary changes little between $C=5$ and $C=50$. Test accuracy is measured on a single synthetic split.
+The margin narrows with increasing C, and fewer training points retain nonzero dual coefficients. The decision boundary changes little between C = 5 and C = 50. Test accuracy is measured on a single synthetic split.
 
 ## Kernel SVM
 
@@ -69,7 +69,7 @@ The margin narrows with increasing $C$, and fewer training points retain nonzero
 
 ### XOR
 
-The XOR sample contains 64 points in four Gaussian clusters. With 48 training and 16 test observations (seed 2026), the linear, quadratic and Gaussian classifiers use $C=10$.
+The XOR sample contains 64 points in four Gaussian clusters. With 48 training and 16 test observations (seed 2026), the linear, quadratic and Gaussian classifiers use C = 10.
 
 ![Linear, polynomial and Gaussian decision regions for XOR](Figures/Kernel%20SVM%20XOR.png)
 
@@ -77,25 +77,25 @@ The cross term in the quadratic feature map separates the alternating quadrants.
 
 ### Concentric rings
 
-The ring sample contains 80 points, split into 60 training and 20 test observations (seed 2027). The Gaussian bandwidth varies while $C$ remains fixed at 10.
+The ring sample contains 80 points, split into 60 training and 20 test observations (seed 2027). The Gaussian bandwidth varies while C remains fixed at 10.
 
 ![Linear and Gaussian decision regions for concentric rings](Figures/Kernel%20SVM%20Concentric%20Rings.png)
 
 | Dataset | Kernel | Test accuracy | Support vectors |
 | --- | --- | ---: | ---: |
 | XOR | Linear | 0.6875 | 46 |
-| XOR | Polynomial ($d=2$) | 1.00 | 4 |
-| XOR | RBF ($\sigma=0.5$) | 1.00 | 17 |
+| XOR | Polynomial (d = 2) | 1.00 | 4 |
+| XOR | RBF (σ = 0.5) | 1.00 | 17 |
 | Rings | Linear | 0.50 | 47 |
-| Rings | RBF ($\sigma=0.15$) | 0.95 | 51 |
-| Rings | RBF ($\sigma=0.5$) | 0.95 | 14 |
-| Rings | RBF ($\sigma=2.5$) | 1.00 | 37 |
+| Rings | RBF (σ = 0.15) | 0.95 | 51 |
+| Rings | RBF (σ = 0.5) | 0.95 | 14 |
+| Rings | RBF (σ = 2.5) | 1.00 | 37 |
 
-The intermediate Gaussian bandwidth uses the fewest support vectors on the rings. The broader kernel also separates both rings on the held-out sample. All seven fits have KKT residuals below $10^{-3}$; these comparisons use synthetic data and one split per dataset.
+The intermediate Gaussian bandwidth uses the fewest support vectors on the rings. The broader kernel also separates both rings on the held-out sample. All seven fits have KKT residuals below 10⁻³; these comparisons use synthetic data and one split per dataset.
 
 ## Multiclass SVM
 
-[Notebook 04](Notebooks/04-%20Multiclass%20SVM.ipynb) compares one-vs-one (OVO) and one-vs-rest (OVR) classification using the binary SMO solver. OVO fits $k(k-1)/2$ classifiers and resolves tied votes by summing signed margins. OVR fits $k$ classifiers and selects the largest decision score.
+[Notebook 04](Notebooks/04-%20Multiclass%20SVM.ipynb) compares one-vs-one (OVO) and one-vs-rest (OVR) classification using the binary SMO solver. OVO fits k(k − 1)/2 classifiers and resolves tied votes by summing signed margins. OVR fits k classifiers and selects the largest decision score.
 
 ### Gaussian classes
 
@@ -105,7 +105,7 @@ Three Gaussian clusters contain 72 observations, split into 54 training and 18 t
 
 ### Concentric classes
 
-Four concentric rings contain 112 observations, with 84 for training and 28 for testing (seed 2027). The comparison uses $C=10$ and a Gaussian bandwidth of $\sigma=0.7$. Crosses indicate held-out observations in both figures.
+Four concentric rings contain 112 observations, with 84 for training and 28 for testing (seed 2027). The comparison uses C = 10 and a Gaussian bandwidth of σ = 0.7. Crosses indicate held-out observations in both figures.
 
 ![Multiclass decision regions for linear and Gaussian kernels](Figures/Multiclass%20SVM%20Concentric%20Rings.png)
 
@@ -118,31 +118,31 @@ Four concentric rings contain 112 observations, with 84 for training and 28 for 
 | Rings | OVR | Linear | 0.2857 | 0.1681 |
 | Rings | OVR | RBF | 0.9643 | 0.9641 |
 
-Both Gaussian-kernel classifiers misclassify the same single observation from the third ring. The linear decision regions fail to follow the radial class structure. The maximum component KKT residual stays below the solver tolerance of $10^{-3}$ in all six fits. The results describe two simulated samples; the six-class Dermatology comparison is in Notebook 12.
+Both Gaussian-kernel classifiers misclassify the same single observation from the third ring. The linear decision regions fail to follow the radial class structure. The maximum component KKT residual stays below the solver tolerance of 10⁻³ in all six fits. The results describe two simulated samples; the six-class Dermatology comparison is in Notebook 12.
 
 ## Nu support vector machines and regression
 
-[Notebook 06](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) uses a fixed-mass dual formulation for $\nu$-SVC and $\nu$-SVR. In classification, each class carries multiplier mass $\nu/2$ under the normalized cap $1/n$. In regression, the two multiplier groups each carry mass $Cn\nu/2$, and the tube half-width $\epsilon$ is recovered from the optimality conditions. Both solvers use pairwise coordinate updates in [nu_svm.py](Code/nu_svm.py).
+[Notebook 06](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) uses a fixed-mass dual formulation for ν-SVC and ν-SVR. In classification, each class carries multiplier mass ν/2 under the normalized cap 1/n. In regression, the two multiplier groups each carry mass Cnν/2, and the tube half-width ε is recovered from the optimality conditions. Both solvers use pairwise coordinate updates in [nu_svm.py](Code/nu_svm.py).
 
 ### Classification
 
-A two-moons sample contains 140 observations, with 105 for training and 35 for testing. The split is stratified (seed 42), and the Gaussian kernel has $\sigma=0.6$. As $\nu$ increases from 0.25 to 0.85, more training observations become support vectors.
+A two-moons sample contains 140 observations, with 105 for training and 35 for testing. The split is stratified (seed 42), and the Gaussian kernel has σ = 0.6. As ν increases from 0.25 to 0.85, more training observations become support vectors.
 
 ![Decision boundaries at nu 0.25 and 0.85](Figures/Nu%20SVC%20Decision%20Boundaries.png)
 
 The solid contour marks the decision boundary, the dashed contours mark the normalized margins, and circles identify support vectors.
 
-All four fits satisfy the observed bounds on the training fractions. Their test labels agree with scikit-learn in every case, with a maximum absolute difference of $7.55\times10^{-8}$ between normalized decision scores. The feasibility examples also examine an imbalanced sample and coincident inputs.
+All four fits satisfy the observed bounds on the training fractions. Their test labels agree with scikit-learn in every case, with a maximum absolute difference of 7.55 × 10⁻⁸ between normalized decision scores. The feasibility examples also examine an imbalanced sample and coincident inputs.
 
 ### Regression
 
-The regression sample contains 84 observations of a sine function with Gaussian noise (standard deviation 0.12). With 63 training and 21 test observations, the experiments hold $C=1$ and $\sigma=0.8$ fixed while varying $\nu$.
+The regression sample contains 84 observations of a sine function with Gaussian noise (standard deviation 0.12). With 63 training and 21 test observations, the experiments hold C = 1 and σ = 0.8 fixed while varying ν.
 
 ![Regression functions and insensitive tubes](Figures/Nu%20SVR%20Regression%20Tubes.png)
 
-Increasing $\nu$ narrows the insensitive tube. At $\nu=0.95$, the learned $\epsilon$ is close to zero, and every training observation has a nonzero regression coefficient.
+Increasing ν narrows the insensitive tube. At ν = 0.95, the learned ε is close to zero, and every training observation has a nonzero regression coefficient.
 
-The test MAE ranges from 0.0862 to 0.0977 across the five settings. The largest absolute prediction difference from scikit-learn is $2.88\times10^{-7}$.
+The test MAE ranges from 0.0862 to 0.0977 across the five settings. The largest absolute prediction difference from scikit-learn is 2.88 × 10⁻⁷.
 
 ### Numerical convergence
 
@@ -160,19 +160,19 @@ The [classification results](Results/nu_svc_synthetic.csv) and [regression resul
 
 ## One-class SVM and anomaly detection
 
-[Notebook 07](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) estimates the support of a reference distribution by separating its feature vectors from the origin. The [NumPy solver](Code/one_class_svm.py) minimizes the quadratic dual objective by pairwise updates with $\sum_i\alpha_i=1$ and $0\leq\alpha_i\leq1/(\nu n)$. The decision threshold is recovered from the KKT conditions.
+[Notebook 07](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) estimates the support of a reference distribution by separating its feature vectors from the origin. The [NumPy solver](Code/one_class_svm.py) minimizes the quadratic dual objective by pairwise updates with Σᵢ αᵢ = 1 and 0 ≤ αᵢ ≤ 1/(νn). The decision threshold is recovered from the KKT conditions.
 
 ### Novelty detection
 
-The reference sample consists of 180 points drawn from a ring with uniform angle and Gaussian radius (mean 2, standard deviation 0.15; seed 42). The independent test sample contains 160 normal points, 40 inner anomalies and 40 outer anomalies. The first experiment fixes the Gaussian width at $\sigma=0.45$ and varies $\nu$ from 0.06 to 0.36.
+The reference sample consists of 180 points drawn from a ring with uniform angle and Gaussian radius (mean 2, standard deviation 0.15; seed 42). The independent test sample contains 160 normal points, 40 inner anomalies and 40 outer anomalies. The first experiment fixes the Gaussian width at σ = 0.45 and varies ν from 0.06 to 0.36.
 
 ![One-class SVM decision regions](Figures/One%20Class%20SVM%20Decision%20Regions.png)
 
-The first two values of $\nu$ produce the same boundary because the coefficient cap is inactive. Larger values reject more normal test points while retaining full recall for both anomaly groups.
+The first two values of ν produce the same boundary because the coefficient cap is inactive. Larger values reject more normal test points while retaining full recall for both anomaly groups.
 
 ### Kernel geometry
 
-At $\nu=0.12$, three Gaussian widths are compared with a linear kernel and a centroid-distance baseline. The narrow Gaussian kernel leaves gaps along the ring. The linear solution has nearly zero scores because the origin lies inside the convex hull of the training sample.
+At ν = 0.12, three Gaussian widths are compared with a linear kernel and a centroid-distance baseline. The narrow Gaussian kernel leaves gaps along the ring. The linear solution has nearly zero scores because the origin lies inside the convex hull of the training sample.
 
 ![Decision regions for Gaussian and linear kernels](Figures/One%20Class%20SVM%20Kernel%20Geometry.png)
 
@@ -180,7 +180,7 @@ The centroid-distance baseline misses all inner anomalies. A nonlinear boundary 
 
 ### Training contamination
 
-With $\nu=0.12$ and $\sigma=0.45$, replacing normal training points with anomalies changes the fitted boundary. Each fit uses 180 observations and the same test sample. Inner-anomaly recall deteriorates more rapidly than outer-anomaly recall.
+With ν = 0.12 and σ = 0.45, replacing normal training points with anomalies changes the fitted boundary. Each fit uses 180 observations and the same test sample. Inner-anomaly recall deteriorates more rapidly than outer-anomaly recall.
 
 ![Effect of training contamination on the decision boundary](Figures/One%20Class%20SVM%20Training%20Contamination.png)
 
@@ -190,7 +190,7 @@ With $\nu=0.12$ and $\sigma=0.45$, replacing normal training points with anomali
 | 10% | 0.8707 | 0.8497 | 0.7781 | 0.60 | 0.95 |
 | 20% | 0.7213 | 0.7408 | 0.6969 | 0.45 | 0.90 |
 
-The Gaussian fits agree with scikit-learn on test labels and support sets. The maximum absolute difference between normalized decision scores is below $4\times10^{-9}$. The [22 numerical tests](Tests/test_one_class_svm.py) also examine feasible coefficients, threshold recovery and degenerate solutions.
+The Gaussian fits agree with scikit-learn on test labels and support sets. The maximum absolute difference between normalized decision scores is below 4 × 10⁻⁹. The [22 numerical tests](Tests/test_one_class_svm.py) also examine feasible coefficients, threshold recovery and degenerate solutions.
 
 The [experiment results](Results/one_class_svm_synthetic.csv), [centroid comparison](Results/one_class_svm_centroid.csv) and [threshold-based intervals](Results/one_class_svm_bootstrap.csv) accompany the notebook. The intervals condition on a single fitted boundary and the observed test groups. These experiments use simulated anomalies; a medical novelty study requires a defined reference population and an independent anomaly definition.
 
@@ -200,7 +200,7 @@ The [experiment results](Results/one_class_svm_synthetic.csv), [centroid compari
 
 ### Classification
 
-Two overlapping Gaussian classes contain 80 observations each. A stratified 75/25 split uses seed 42, with $C=1$ for all three losses. The hinge solution has the smallest fraction of active training coefficients, while the least-squares fit has dense coefficients.
+Two overlapping Gaussian classes contain 80 observations each. A stratified 75/25 split uses seed 42, with C = 1 for all three losses. The hinge solution has the smallest fraction of active training coefficients, while the least-squares fit has dense coefficients.
 
 ![Linear decision boundaries for hinge, squared hinge and LS-SVM](Figures/Primal%20SVM%20Decision%20Boundaries.png)
 
@@ -212,7 +212,7 @@ Two overlapping Gaussian classes contain 80 observations each. A stratified 75/2
 
 ### Regression
 
-The simulated response follows $y=1.5x+0.7+e$, with 100 observations and Gaussian noise of standard deviation 0.25. The models use 75 training points, $C=1$ and $\epsilon=0.2$ for the two tube losses. Five training responses are then increased by 3, keeping the test sample fixed.
+The simulated response follows y = 1.5x + 0.7 + e, with 100 observations and Gaussian noise of standard deviation 0.25. The models use 75 training points, C = 1 and ε = 0.2 for the two tube losses. Five training responses are then increased by 3, keeping the test sample fixed.
 
 ![Regression fits before and after shifting training responses](Figures/Primal%20SVR%20Response%20Contamination.png)
 
@@ -226,11 +226,11 @@ The linear tail of the ordinary epsilon-insensitive loss limits sensitivity to l
 
 ### Conditioning and numerical agreement
 
-The normal matrix for linear LS-SVM is $X_c^\top X_c+\lambda I$, where $\lambda=1/C$. With nearly redundant predictors, a very small penalty gives large weights despite little change in test error.
+The normal matrix for linear LS-SVM is X<sub>c</sub><sup>T</sup>X<sub>c</sub> + λI, where λ = 1/C. With nearly redundant predictors, a very small penalty gives large weights despite little change in test error.
 
 ![Condition number and weight norm as the ridge penalty varies](Figures/LS%20SVM%20Conditioning.png)
 
-The free-intercept fits agree with their matched reference objectives to numerical precision. The maximum absolute test-score or prediction difference is below $10^{-6}$. The centered Gaussian kernel-ridge solution agrees with kernel LS-SVM to within $1.33\times10^{-15}$ on the regression test sample. Penalizing the intercept separately permits direct comparison with LIBLINEAR. The squared losses converge in fewer ADMM iterations at the chosen penalty.
+The free-intercept fits agree with their matched reference objectives to numerical precision. The maximum absolute test-score or prediction difference is below 10⁻⁶. The centered Gaussian kernel-ridge solution agrees with kernel LS-SVM to within 1.33 × 10⁻¹⁵ on the regression test sample. Penalizing the intercept separately permits direct comparison with LIBLINEAR. The squared losses converge in fewer ADMM iterations at the chosen penalty.
 
 [Convergence curves](Figures/Primal%20SVM%20Convergence.png), [classification results](Results/primal_svm_classification.csv), [regression results](Results/primal_svm_regression.csv) and [32 numerical tests](Tests/test_primal_svm.py) accompany the notebook. The simulated samples isolate the loss functions and numerical behavior; larger feature dimensions increase the cost of the linear factorization, and kernel LS-SVM still requires a dense Gram matrix.
 
@@ -240,7 +240,7 @@ The free-intercept fits agree with their matched reference objectives to numeric
 
 ### Multiclass classification
 
-Three overlapping Gaussian classes contain 120, 60 and 20 training observations. An independent test sample contains 300 observations with the same class proportions. The linear classifiers use $C=0.5$ and a penalized intercept. Their overall accuracy is similar, but the decision regions for the smallest class differ.
+Three overlapping Gaussian classes contain 120, 60 and 20 training observations. An independent test sample contains 300 observations with the same class proportions. The linear classifiers use C = 0.5 and a penalized intercept. Their overall accuracy is similar, but the decision regions for the smallest class differ.
 
 ![Direct and decomposed multiclass decision regions](Figures/Direct%20Multiclass%20Decision%20Regions.png)
 
@@ -269,7 +269,7 @@ An independent SciPy SLSQP solution of the primal epigraph problem gives the sam
 
 ## Dermatology classification
 
-The UCI dataset contains 366 observations, 34 clinical and histopathological predictors, and six diagnostic classes. A class-stratified split (seed 20261123) assigns 219, 72 and 75 observations to training, validation and testing. Eight missing values are handled with training-set medians; standardization also uses training statistics. Validation macro-F1 selects between a linear kernel ($C=0.5$) and a Gaussian kernel ($C=1$, $\sigma=5$). The linear kernel is selected. Development experiments include repeated stratified five-fold CV, nested CV with five outer and three inner folds, and feature ablation.
+The UCI dataset contains 366 observations, 34 clinical and histopathological predictors, and six diagnostic classes. A class-stratified split (seed 20261123) assigns 219, 72 and 75 observations to training, validation and testing. Eight missing values are handled with training-set medians; standardization also uses training statistics. Validation macro-F1 selects between a linear kernel (C = 0.5) and a Gaussian kernel (C = 1, σ = 5). The linear kernel is selected. Development experiments include repeated stratified five-fold CV, nested CV with five outer and three inner folds, and feature ablation.
 
 | Model | Accuracy | Balanced accuracy | Macro-F1 |
 | --- | ---: | ---: | ---: |
@@ -283,9 +283,9 @@ Both SVMs correctly classify 71 of 75 test observations (Wilson 95% interval: 87
 
 ## NHANES body-weight regression
 
-The development dataset consists of 8,302 rows from two secondary NHANES anthropometry CSVs whose original survey cycle has not been established. Six body measurements and sex predict measured body weight in kilograms; BMI is excluded because it incorporates weight. The fixed row-level split (seed 20261127) contains 6,641 training and 1,661 test rows. The Gaussian SVR uses $C=10$, $\sigma=4$ and $\epsilon=0.05$ on the standardized target. Scaling is fitted within the training partition or training fold. Five-fold sex-stratified development CV uses seed 20261129. The fitted models are also evaluated without refitting on 5,879 eligible adults from the August 2021 to August 2023 survey cycle.
+The development dataset consists of 8,302 rows from two secondary NHANES anthropometry CSVs whose original survey cycle has not been established. Six body measurements and sex predict measured body weight in kilograms; BMI is excluded because it incorporates weight. The fixed row-level split (seed 20261127) contains 6,641 training and 1,661 test rows. The Gaussian SVR uses C = 10, σ = 4 and ε = 0.05 on the standardized target. Scaling is fitted within the training partition or training fold. Five-fold sex-stratified development CV uses seed 20261129. The fitted models are also evaluated without refitting on 5,879 eligible adults from the August 2021 to August 2023 survey cycle.
 
-| Evaluation | Model | $R^2$ | MAE (kg) | RMSE (kg) |
+| Evaluation | Model | R² | MAE (kg) | RMSE (kg) |
 | --- | --- | ---: | ---: | ---: |
 | Held-out test | Epsilon-SVR | 0.9719 | 2.67 | 3.56 |
 | Held-out test | Ridge | 0.9610 | 3.19 | 4.19 |
@@ -301,7 +301,7 @@ Across the five folds, SVR MAE is 2.6570 ± 0.0331 kg (mean ± SD). The temporal
 
 ## Numerical evaluation
 
-All 34 analytical checks, 123 supplementary fits and five full-development CV folds completed successfully. The primary SVR fit reached a KKT residual of $1.39\times10^{-4}$ and a relative primal-dual gap of $6.20\times10^{-6}$. Against scikit-learn 1.6.1, the classifiers agree on 74 of 75 OVO labels and all 75 OVR labels. The SVR predictions differ by an average absolute amount of 5.25 g across the 1,661 test observations.
+All 34 analytical checks, 123 supplementary fits and five full-development CV folds completed successfully. The primary SVR fit reached a KKT residual of 1.39 × 10⁻⁴ and a relative primal-dual gap of 6.20 × 10⁻⁶. Against scikit-learn 1.6.1, the classifiers agree on 74 of 75 OVO labels and all 75 OVR labels. The SVR predictions differ by an average absolute amount of 5.25 g across the 1,661 test observations.
 
 See the [mathematical notes](Specifications/Mathematical_Notes.md) and [evaluation guide](Specifications/SVM-SVR%20Evaluation%20And%20Figure%20Guide.md) for the formulations and metric definitions.
 
