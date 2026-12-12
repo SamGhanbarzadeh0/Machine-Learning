@@ -17,7 +17,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 
 | Notebook | Content |
 | --- | --- |
-| [01 - Optimization and duality](Notebooks/01-%20Optimization%20And%20Duality.ipynb) | Linear and quadratic programming, Lagrange duality |
+| [01 - Optimization and duality](Notebooks/01-%20Optimization%20And%20Duality.ipynb) | Linear and quadratic programming, [Lagrange duality](#optimization-and-duality) |
 | [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, soft margins and regularization |
 | [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, XOR and rings |
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
@@ -31,6 +31,18 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Existing classification and regression benchmark; extension follows notebooks 10 and 11 |
 
 The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
+
+## Optimization and duality
+
+[Notebook 01](Notebooks/01-%20Optimization%20And%20Duality.ipynb) uses two-variable solvers for linear programming and strictly convex quadratic programming. The LP solver evaluates feasible vertices, while the QP solver also considers stationary points in the interior and on active boundaries.
+
+![Feasible sets and objective contours for linear and quadratic programming](Figures/Optimization%20Feasible%20Regions.png)
+
+The equality constraint in the linear program reduces the feasible set to a line segment, with the minimum at one endpoint. The quadratic program reaches its minimum at the intersection of $x_1+x_2=2$ and $-x_1+2x_2=2$.
+
+![Primal and Lagrange dual objective functions](Figures/Primal%20Dual%20Objectives.png)
+
+For the scalar problem $\min x^2$ subject to $x\geq1$, the primal minimum occurs at $x=1$ and the dual maximum at $\alpha=2$. Both objective values equal 1, and the stationarity and complementary slackness residuals are zero.
 
 ## Nu support vector machines and regression
 
