@@ -21,7 +21,7 @@ Epsilon-SVR uses the loss max(0, |y − f(x)| − ε) and a quadratic penalty on
 | [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, [soft margins and regularization](#linear-svm) |
 | [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, [XOR and rings](#kernel-svm) |
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | [OVO voting and OVR decision scores](#multiclass-svm) |
-| [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
+| [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | [Epsilon-insensitive loss, working-set updates and sample weights](#support-vector-regression) |
 | [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
 | [07 - One-class SVM and anomaly detection](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) | Support estimation, kernel geometry and [training contamination](#one-class-svm-and-anomaly-detection) |
 | [08 - Primal optimization and least squares SVM](Notebooks/08-%20Primal%20Optimization%20and%20Least%20Squares%20SVM.ipynb) | ADMM, four margin losses, LS-SVM, [conditioning and response contamination](#primal-optimization-and-least-squares-svm) |
@@ -119,6 +119,33 @@ Four concentric rings contain 112 observations, with 84 for training and 28 for 
 | Rings | OVR | RBF | 0.9643 | 0.9641 |
 
 Both Gaussian-kernel classifiers misclassify the same single observation from the third ring. The linear decision regions fail to follow the radial class structure. The maximum component KKT residual stays below the solver tolerance of 10⁻³ in all six fits. The results describe two simulated samples; the six-class Dermatology comparison is in Notebook 12.
+
+## Support vector regression
+
+[Notebook 05](Notebooks/05-%20Support%20Vector%20Regression.ipynb) implements ε-SVR by working-set SMO, with sample weights entering the upper bounds on the dual multipliers. On the noiseless line y = 2x + 1, the solver recovers a slope of 1.95 and an intercept of 1 at ε = 0.10. The weighted example uses three identical inputs with conflicting targets to examine the effect of changing the penalty assigned to one observation.
+
+### Epsilon-insensitive tubes
+
+A noisy sine sample contains 80 observations (noise standard deviation 0.12). The shuffled split uses 60 training and 20 test observations (seed 2026). The four fits share C = 5 and σ = 0.8.
+
+![Regression functions and epsilon-insensitive tubes for four tube widths](Figures/SVR%20Epsilon%20Tubes.png)
+
+The shaded bands extend ε above and below each fitted function. Open circles mark support vectors, and crosses identify test observations.
+
+| ε | Support vectors | Test MAE | Test RMSE | Test R² |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.02 | 56 | 0.1033 | 0.1424 | 0.9542 |
+| 0.10 | 25 | 0.1053 | 0.1367 | 0.9578 |
+| 0.25 | 8 | 0.1752 | 0.2224 | 0.8882 |
+| 0.50 | 5 | 0.2927 | 0.3556 | 0.7141 |
+
+Widening the tube reduces the number of support vectors. The two largest widths flatten the fitted function near the extrema and increase test RMSE on this split.
+
+### Convergence and sparsity
+
+![Dual objective, working-set gap, support-vector count and test RMSE](Figures/SVR%20Convergence%20and%20Sparsity.png)
+
+The recorded dual objective for ε = 0.10 increases monotonically over 309 pair updates. Across the four fits, the maximum KKT residual is 6.08 × 10⁻⁴ and the maximum relative primal-dual gap is 7.99 × 10⁻⁴. These experiments use simulated one-dimensional data; Notebook 12 applies the regression solver to NHANES anthropometry.
 
 ## Nu support vector machines and regression
 
