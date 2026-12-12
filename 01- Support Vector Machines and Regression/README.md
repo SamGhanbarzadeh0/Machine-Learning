@@ -22,7 +22,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, XOR and rings |
 | [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
-| [06 - Medical benchmark](Notebooks/06-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
+| [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
 
 The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
 
@@ -76,7 +76,7 @@ python -m unittest discover -s Tests -v
 jupyter notebook
 ```
 
-Run the numbered notebooks in order for the worked examples. Notebook 06 loads the algorithm cells from notebooks 01 to 05 directly, so the earlier examples need not be executed before the benchmark. Run the benchmark from the project directory, or set `SVM_SVR_ROOT` to its absolute path. The loader retrieves the datasets on demand. Each execution writes its results and figures to a separate directory; the full CV can resume from completed folds. The saved reports describe the December 11, 2026 execution.
+Run the numbered notebooks in order for the worked examples. Notebook 12 loads the algorithm cells from notebooks 01 to 05 directly, so the earlier examples need not be executed before the benchmark. Run the benchmark from the project directory, or set `SVM_SVR_ROOT` to its absolute path. The loader retrieves the datasets on demand. Each execution writes its results and figures to a separate directory; the full CV can resume from completed folds. The saved reports describe the December 11, 2026 execution.
 
 Dataset sources and file names are listed in [Medical Dataset Sources.json](Data/Medical%20Dataset%20Sources.json). The [UCI Dermatology dataset](https://doi.org/10.24432/C5FK5P) is available under CC BY 4.0. The NHANES development CSVs are obtained from [Multidimensional-Data](https://github.com/sudeepkumarhs/Multidimensional-Data); permission to redistribute the derivative CSVs is unclear. The later [body measures](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BMX_L.htm) and [demographics](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.htm) files come from CDC/NCHS.
 
