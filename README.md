@@ -6,7 +6,7 @@ This repository contains mathematical derivations and Python implementations of 
 
 | Project | Methods | Core notebooks | Status |
 | --- | --- | ---: | --- |
-| [01- Support Vector Machines and Regression](01-%20Support%20Vector%20Machines%20and%20Regression/) | Convex duality, SMO, linear and kernel SVMs, multiclass classification, epsilon-SVR, nu-SVC, nu-SVR and one-class SVM | 12 | 8 available |
+| [01- Support Vector Machines and Regression](01-%20Support%20Vector%20Machines%20and%20Regression/) | Convex duality, SMO, linear and kernel SVMs, multiclass classification, epsilon-SVR, nu-SVC, nu-SVR and one-class SVM, primal optimization and LS-SVM | 12 | 9 available |
 | [02- Statistical Learning and Discriminant Analysis](02-%20Statistical%20Learning%20and%20Discriminant%20Analysis/) | Bayesian decision theory, MLE and MAP, Gaussian discriminants, Fisher LDA, covariance shrinkage, KNN | 4 | Planned |
 | [03- Generalized Linear Models](03-%20Generalized%20Linear%20Models/) | Linear, logistic, multinomial and Poisson regression, regularization, point-process GLMs | 4 | Planned |
 | [04- Latent Variable Models and Subspace Methods](04-%20Latent%20Variable%20Models%20and%20Subspace%20Methods/) | PCA, PPCA, factor analysis, EM, GMM, ICA, CCA, reduced-rank regression, dPCA, PCR and PLS | 4 | Planned |
@@ -16,7 +16,7 @@ This repository contains mathematical derivations and Python implementations of 
 | [08- Decision Trees and Ensemble Learning](08-%20Decision%20Trees%20and%20Ensemble%20Learning/) | CART, random forests, bagging, AdaBoost and gradient boosting | 2 | Planned |
 | [09- Neural Networks and Numerical Optimization](09-%20Neural%20Networks%20and%20Numerical%20Optimization/) | MLPs, backpropagation, gradient-based optimization, RNNs, BPTT and autoencoders | 3 | Planned |
 
-Eight notebooks on support vector methods are available, including the medical benchmark. The planned collection comprises 41 core notebooks across the nine studies.
+Nine notebooks on support vector methods are available, including the medical benchmark. The planned collection comprises 41 core notebooks across the nine studies.
 
 ## Biomedical benchmarks
 

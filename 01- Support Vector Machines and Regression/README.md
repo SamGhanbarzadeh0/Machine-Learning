@@ -1,6 +1,6 @@
 # Support Vector Machines and Regression
 
-Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, epsilon-insensitive regression, and one-class novelty detection. The solvers use sequential minimal optimization and pairwise updates for the fixed-mass nu formulations. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
+Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, epsilon-insensitive regression, and one-class novelty detection. The solvers use sequential minimal optimization, fixed-mass pairwise updates, primal splitting, and least-squares linear systems. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
 
 ## Mathematical methods
 
@@ -24,6 +24,7 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
 | [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
 | [07 - One-class SVM and anomaly detection](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) | Support estimation, kernel geometry and [training contamination](#one-class-svm-and-anomaly-detection) |
+| [08 - Primal optimization and least squares SVM](Notebooks/08-%20Primal%20Optimization%20and%20Least%20Squares%20SVM.ipynb) | ADMM, four margin losses, LS-SVM, [conditioning and response contamination](#primal-optimization-and-least-squares-svm) |
 | [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
 
 The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
@@ -102,6 +103,46 @@ The Gaussian fits agree with scikit-learn on test labels and support sets. The m
 
 The [experiment results](Results/one_class_svm_synthetic.csv), [centroid comparison](Results/one_class_svm_centroid.csv) and [threshold-based intervals](Results/one_class_svm_bootstrap.csv) accompany the notebook. The intervals condition on a single fitted boundary and the observed test groups. These experiments use simulated anomalies; a medical novelty study requires a defined reference population and an independent anomaly definition.
 
+## Primal optimization and least squares SVM
+
+[Notebook 08](Notebooks/08-%20Primal%20Optimization%20and%20Least%20Squares%20SVM.ipynb) studies linear hinge and epsilon-insensitive losses and their squared variants. The [ADMM solver](Code/primal_svm.py) splits the residual from the linear predictor, factors a feature-space matrix once, and uses scalar proximal updates. A feasible dual solution supplies a lower bound on the primal objective. Least-squares SVM uses Cholesky solves for both linear and kernel models.
+
+### Classification
+
+Two overlapping Gaussian classes contain 80 observations each. A stratified 75/25 split uses seed 42, with $C=1$ for all three losses. The hinge solution has the smallest fraction of active training coefficients, while the least-squares fit has dense coefficients.
+
+![Linear decision boundaries for hinge, squared hinge and LS-SVM](Figures/Primal%20SVM%20Decision%20Boundaries.png)
+
+| Loss | Test accuracy | Active fraction |
+| --- | ---: | ---: |
+| Hinge | 0.900 | 0.1250 |
+| Squared hinge | 0.925 | 0.2167 |
+| LS-SVM | 0.900 | 1.0000 |
+
+### Regression
+
+The simulated response follows $y=1.5x+0.7+e$, with 100 observations and Gaussian noise of standard deviation 0.25. The models use 75 training points, $C=1$ and $\epsilon=0.2$ for the two tube losses. Five training responses are then increased by 3, keeping the test sample fixed.
+
+![Regression fits before and after shifting training responses](Figures/Primal%20SVR%20Response%20Contamination.png)
+
+| Loss | Clean test RMSE | Contaminated test RMSE |
+| --- | ---: | ---: |
+| Epsilon-insensitive | 0.2783 | 0.2809 |
+| Squared epsilon-insensitive | 0.2768 | 0.4647 |
+| LS-SVM | 0.2759 | 0.3721 |
+
+The linear tail of the ordinary epsilon-insensitive loss limits sensitivity to large response residuals. Both quadratic losses produce larger intercept shifts in this experiment.
+
+### Conditioning and numerical agreement
+
+The normal matrix for linear LS-SVM is $X_c^\top X_c+\lambda I$, where $\lambda=1/C$. With nearly redundant predictors, a very small penalty gives large weights despite little change in test error.
+
+![Condition number and weight norm as the ridge penalty varies](Figures/LS%20SVM%20Conditioning.png)
+
+The free-intercept fits agree with their matched reference objectives to numerical precision. The maximum absolute test-score or prediction difference is below $10^{-6}$. The centered Gaussian kernel-ridge solution agrees with kernel LS-SVM to within $1.33\times10^{-15}$ on the regression test sample. Penalizing the intercept separately permits direct comparison with LIBLINEAR. The squared losses converge in fewer ADMM iterations at the chosen penalty.
+
+[Convergence curves](Figures/Primal%20SVM%20Convergence.png), [classification results](Results/primal_svm_classification.csv), [regression results](Results/primal_svm_regression.csv) and [32 numerical tests](Tests/test_primal_svm.py) accompany the notebook. The simulated samples isolate the loss functions and numerical behavior; larger feature dimensions increase the cost of the linear factorization, and kernel LS-SVM still requires a dense Gram matrix.
+
 ## Dermatology classification
 
 The UCI dataset contains 366 observations, 34 clinical and histopathological predictors, and six diagnostic classes. A class-stratified split (seed 20261123) assigns 219, 72 and 75 observations to training, validation and testing. Eight missing values are handled with training-set medians; standardization also uses training statistics. Validation macro-F1 selects between a linear kernel ($C=0.5$) and a Gaussian kernel ($C=1$, $\sigma=5$). The linear kernel is selected. Development experiments include repeated stratified five-fold CV, nested CV with five outer and three inner folds, and feature ablation.
@@ -147,9 +188,9 @@ Clone the repository and enter the project directory.
 ```bash
 git clone https://github.com/SamGhanbarzadeh0/Machine-Learning.git
 cd "Machine-Learning/01- Support Vector Machines and Regression"
-python -m pip install jupyter numpy pandas matplotlib tqdm pytest scikit-learn==1.6.1
+python -m pip install jupyter numpy scipy pandas matplotlib tqdm pytest scikit-learn==1.6.1
 python -m unittest discover -s Tests -v
-python -m pytest Tests/test_nu_svm.py Tests/test_one_class_svm.py -q
+python -m pytest Tests/test_nu_svm.py Tests/test_one_class_svm.py Tests/test_primal_svm.py -q
 jupyter notebook
 ```
 
