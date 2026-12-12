@@ -39,8 +39,6 @@ A two-moons sample contains 140 observations, with 105 for training and 35 for t
 
 The solid contour marks the decision boundary, the dashed contours mark the normalized margins, and circles identify support vectors.
 
-![Support-vector and margin-error fractions](Figures/Nu%20SVC%20Fraction%20Bounds.png)
-
 All four fits satisfy the observed bounds on the training fractions. Their test labels agree with scikit-learn in every case, with a maximum absolute difference of $7.55\times10^{-8}$ between normalized decision scores. The feasibility examples also examine an imbalanced sample and coincident inputs.
 
 ### Regression
@@ -50,8 +48,6 @@ The regression sample contains 84 observations of a sine function with Gaussian 
 ![Regression functions and insensitive tubes](Figures/Nu%20SVR%20Regression%20Tubes.png)
 
 Increasing $\nu$ narrows the insensitive tube. At $\nu=0.95$, the learned $\epsilon$ is close to zero, and every training observation has a nonzero regression coefficient.
-
-![Learned epsilon and regression training fractions](Figures/Nu%20SVR%20Tube%20Width%20and%20Fractions.png)
 
 The test MAE ranges from 0.0862 to 0.0977 across the five settings. The largest absolute prediction difference from scikit-learn is $2.88\times10^{-7}$.
 
