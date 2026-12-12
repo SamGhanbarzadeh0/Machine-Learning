@@ -1,6 +1,6 @@
 # Support Vector Machines and Regression
 
-Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, epsilon-insensitive regression, and one-class novelty detection. The solvers use sequential minimal optimization, fixed-mass pairwise updates, primal splitting, and least-squares linear systems. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
+Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, epsilon-insensitive regression, and one-class novelty detection. The solvers use sequential minimal optimization, fixed-mass pairwise updates, primal splitting, least-squares linear systems, and joint multiclass margin optimization. The medical experiments use UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
 
 ## Mathematical methods
 
@@ -25,7 +25,10 @@ Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on
 | [06 - Nu support vector machines and regression](Notebooks/06-%20Nu%20Support%20Vector%20Machines%20and%20Regression.ipynb) | Fixed-mass dual optimization, margin and tube-width recovery, [synthetic experiments](#nu-support-vector-machines-and-regression) |
 | [07 - One-class SVM and anomaly detection](Notebooks/07-%20One%20Class%20SVM%20and%20Anomaly%20Detection.ipynb) | Support estimation, kernel geometry and [training contamination](#one-class-svm-and-anomaly-detection) |
 | [08 - Primal optimization and least squares SVM](Notebooks/08-%20Primal%20Optimization%20and%20Least%20Squares%20SVM.ipynb) | ADMM, four margin losses, LS-SVM, [conditioning and response contamination](#primal-optimization-and-least-squares-svm) |
-| [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
+| [09 - Direct multiclass and cost-sensitive SVM](Notebooks/09-%20Direct%20Multiclass%20and%20Cost%20Sensitive%20SVM.ipynb) | Joint margin optimization, class weights and [asymmetric costs](#direct-multiclass-and-cost-sensitive-svm) |
+| 10 - Probabilistic SVM | Planned: calibration of decision scores |
+| 11 - Scalable SVM and kernel approximation | Planned: Nyström and random Fourier features |
+| [12 - Medical benchmark](Notebooks/12-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Existing classification and regression benchmark; extension follows notebooks 10 and 11 |
 
 The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
 
@@ -143,6 +146,39 @@ The free-intercept fits agree with their matched reference objectives to numeric
 
 [Convergence curves](Figures/Primal%20SVM%20Convergence.png), [classification results](Results/primal_svm_classification.csv), [regression results](Results/primal_svm_regression.csv) and [32 numerical tests](Tests/test_primal_svm.py) accompany the notebook. The simulated samples isolate the loss functions and numerical behavior; larger feature dimensions increase the cost of the linear factorization, and kernel LS-SVM still requires a dense Gram matrix.
 
+## Direct multiclass and cost-sensitive SVM
+
+[Notebook 09](Notebooks/09-%20Direct%20Multiclass%20and%20Cost%20Sensitive%20SVM.ipynb) compares the Crammer-Singer objective with one-vs-one and one-vs-rest classification. The [joint solver](Code/direct_multiclass_svm.py) updates one row of dual coefficients at a time through projection onto a translated simplex. The same module contains a binary SMO solver with individual box constraints.
+
+### Multiclass classification
+
+Three overlapping Gaussian classes contain 120, 60 and 20 training observations. An independent test sample contains 300 observations with the same class proportions. The linear classifiers use $C=0.5$ and a penalized intercept. Their overall accuracy is similar, but the decision regions for the smallest class differ.
+
+![Direct and decomposed multiclass decision regions](Figures/Direct%20Multiclass%20Decision%20Regions.png)
+
+### Class weights and asymmetric costs
+
+The joint fits either increase the training weight of class 2 or increase its required margin against class 0. The latter fit targets a particular error without penalizing every margin violation for class 2 equally. Evaluation uses one cost matrix, with a cost of 6 for predicting class 0 when the true class is 2 and unit cost for the other mistakes.
+
+![Cost-sensitive decision regions](Figures/Cost%20Sensitive%20Decision%20Regions.png)
+
+| Fit | Balanced accuracy | Class 2 recall | Mean test cost |
+| --- | ---: | ---: | ---: |
+| Uniform | 0.8093 | 0.6000 | 0.2467 |
+| Weight 3 | 0.8611 | 0.8333 | 0.1867 |
+| Weight 6 | 0.8574 | 0.9000 | 0.2000 |
+| Asymmetric margin | 0.8574 | 0.7667 | 0.1667 |
+
+![Confusion matrices under uniform and asymmetric margins](Figures/Asymmetric%20Cost%20Confusion.png)
+
+The asymmetric margin gives the lowest mean cost on this sample. Increasing the class weight to 6 recovers more class 2 observations, but also assigns more observations from the other classes to class 2.
+
+### Numerical comparison
+
+An independent SciPy SLSQP solution of the primal epigraph problem gives the same test labels as the joint solver in all four settings. The weighted binary linear and Gaussian SVMs agree with the corresponding scikit-learn fits on all test labels. Both weighted binary fits recover more observations from the rare class. The costs are hypothetical, and the experiments use one synthetic train/test realization.
+
+[Multiclass comparison](Results/direct_multiclass_comparison.csv), [cost experiments](Results/direct_multiclass_costs.csv), [weighted binary comparison](Results/weighted_svm_comparison.csv), [convergence curves](Figures/Direct%20Multiclass%20Convergence.png) and [29 numerical tests](Tests/test_direct_multiclass_svm.py) accompany the notebook.
+
 ## Dermatology classification
 
 The UCI dataset contains 366 observations, 34 clinical and histopathological predictors, and six diagnostic classes. A class-stratified split (seed 20261123) assigns 219, 72 and 75 observations to training, validation and testing. Eight missing values are handled with training-set medians; standardization also uses training statistics. Validation macro-F1 selects between a linear kernel ($C=0.5$) and a Gaussian kernel ($C=1$, $\sigma=5$). The linear kernel is selected. Development experiments include repeated stratified five-fold CV, nested CV with five outer and three inner folds, and feature ablation.
@@ -188,13 +224,14 @@ Clone the repository and enter the project directory.
 ```bash
 git clone https://github.com/SamGhanbarzadeh0/Machine-Learning.git
 cd "Machine-Learning/01- Support Vector Machines and Regression"
-python -m pip install jupyter numpy scipy pandas matplotlib tqdm pytest scikit-learn==1.6.1
-python -m unittest discover -s Tests -v
-python -m pytest Tests/test_nu_svm.py Tests/test_one_class_svm.py Tests/test_primal_svm.py -q
+python -m pip install -r ../requirements.txt
+python -m pytest Tests -q
 jupyter notebook
 ```
 
-Run the numbered notebooks in order for the worked examples. Notebook 12 loads the algorithm cells from notebooks 01 to 05 directly, so the earlier examples need not be executed before the benchmark. Run the benchmark from the project directory, or set `SVM_SVR_ROOT` to its absolute path. The loader retrieves the datasets on demand. Each execution writes its results and figures to a separate directory; the full CV can resume from completed folds. The saved reports describe the December 11, 2026 execution.
+The 264 numerical tests and notebooks 06 to 09 run with the package versions in the root requirements file (Python 3.13). The saved medical reference comparison used scikit-learn 1.6.1; the medical benchmark has not been rerun with this environment.
+
+Run the available numbered notebooks in order for the worked examples. Notebook 12 loads the algorithm cells from notebooks 01 to 05 directly, so the earlier examples need not be executed before the benchmark. Run the benchmark from the project directory, or set `SVM_SVR_ROOT` to its absolute path. The loader retrieves the datasets on demand. Each execution writes its results and figures to a separate directory; the full CV can resume from completed folds. The saved medical reports describe the December 11, 2026 execution. The benchmark extension is scheduled after notebooks 10 and 11. The saved synthetic outputs in notebooks 06 to 08 represent their original runs; solver diagnostics and timings can vary across environments.
 
 Dataset sources and file names are listed in [Medical Dataset Sources.json](Data/Medical%20Dataset%20Sources.json). The [UCI Dermatology dataset](https://doi.org/10.24432/C5FK5P) is available under CC BY 4.0. The NHANES development CSVs are obtained from [Multidimensional-Data](https://github.com/sudeepkumarhs/Multidimensional-Data); permission to redistribute the derivative CSVs is unclear. The later [body measures](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BMX_L.htm) and [demographics](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.htm) files come from CDC/NCHS.
 

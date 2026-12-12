@@ -6,14 +6,14 @@ import pytest
 from scipy.optimize import minimize, LinearConstraint, Bounds
 from sklearn.svm import SVC
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'Code'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Code"))
 from direct_multiclass_svm import CrammerSingerSVM, WeightedSVM, _simplex
 from primal_svm import PrimalSVM
 
 
-@pytest.mark.parametrize('mass', [0.2, 1.0, 3.0])
+@ pytest.mark.parametrize("mass", [0.2, 1.0, 3.0])
 def test_simplex(mass):
-    v = np.array([0.3, -2., 1.2, 0.6])
+    v = np.array([0.3, -2.0, 1.2, 0.6])
     p = _simplex(v, mass)
     assert np.min(p) >= 0
     np.testing.assert_allclose(p.sum(), mass, atol=1e-14)
@@ -22,8 +22,8 @@ def test_simplex(mass):
     assert np.all(v[p == 0] <= t + 1e-14)
 
 
-@pytest.mark.parametrize('weighted', [False, True])
-@pytest.mark.parametrize('asymmetric', [False, True])
+@ pytest.mark.parametrize("weighted", [False, True])
+@ pytest.mark.parametrize("asymmetric", [False, True])
 def test_joint_epigraph(weighted, asymmetric):
     rng = np.random.default_rng(42)
     X = rng.normal(size=(24, 2))
@@ -36,7 +36,7 @@ def test_joint_epigraph(weighted, asymmetric):
     if asymmetric:
         L[2, 0] = 3
     m = CrammerSingerSVM(C=0.4).fit(X, y, class_weight=cw, sample_weight=sw, cost=L)
-    caps = 0.4 * sw * np.array([cw.get(j, 1.) for j in y])
+    caps = 0.4 * sw * np.array([cw.get(j, 1.0) for j in y])
     constraints, rhs = [], []
     for i in range(n):
         for j in range(k):
@@ -49,16 +49,16 @@ def test_joint_epigraph(weighted, asymmetric):
             constraints.append(a)
             rhs.append(L[y[i], j])
     def objective(t):
-        return 0.5 * t[:d*k] @ t[:d*k] + caps @ t[d*k:]
+        return 0.5 * t[:d * k] @ t[:d * k] + caps @ t[d * k:]
     def grad(t):
-        return np.r_[t[:d*k], caps]
-    ref = minimize(objective, np.r_[np.zeros(d*k), L[y].max(axis=1)], jac=grad,
+        return np.r_[t[:d * k], caps]
+    ref = minimize(objective, np.r_[np.zeros(d * k), L[y].max(axis=1)], jac=grad,
                    constraints=LinearConstraint(constraints, rhs, np.inf),
-                   bounds=Bounds(np.r_[np.full(d*k, -np.inf), np.zeros(n)], np.inf),
-                   method='SLSQP', options={'ftol': 1e-11, 'maxiter': 500})
+                   bounds=Bounds(np.r_[np.full(d * k, -np.inf), np.zeros(n)], np.inf),
+                   method="SLSQP", options={"ftol": 1e-11, "maxiter": 500})
     assert ref.success
     np.testing.assert_allclose(m.primal_objective_, ref.fun, atol=2e-6)
-    np.testing.assert_allclose(np.column_stack((m.coef_, m.intercept_)).ravel(), ref.x[:d*k], atol=2e-4)
+    np.testing.assert_allclose(np.column_stack((m.coef_, m.intercept_)).ravel(), ref.x[:d * k], atol=2e-4)
     assert m.constraint_residual_ < 1e-12
     assert abs(m.primal_dual_gap_) < 1e-8 * (1 + m.primal_objective_)
     np.testing.assert_allclose(m.coef_.sum(axis=0), 0, atol=1e-12)
@@ -77,8 +77,8 @@ def test_two_class_scaling():
     np.testing.assert_allclose(2 * m.primal_objective_, ref.primal_objective_, atol=1e-6)
 
 
-@pytest.mark.parametrize('kernel', ['linear', 'rbf', 'polynomial'])
-@pytest.mark.parametrize('C', [0.3, 1.5])
+@ pytest.mark.parametrize("kernel", ["linear", "rbf", "polynomial"])
+@ pytest.mark.parametrize("C", [0.3, 1.5])
 def test_weighted_reference(kernel, C):
     rng = np.random.default_rng(42)
     X = rng.normal(size=(40, 2))
@@ -87,8 +87,8 @@ def test_weighted_reference(kernel, C):
     sw = rng.uniform(0.5, 1.5, len(X))
     cw = {1: 2.5, -1: 0.8}
     m = WeightedSVM(C=C, kernel=kernel, sigma=0.8).fit(X, y, cw, sw)
-    ref = SVC(C=C, kernel='poly' if kernel == 'polynomial' else kernel,
-              gamma=1 if kernel == 'polynomial' else 1 / (2 * 0.8**2),
+    ref = SVC(C=C, kernel="poly" if kernel == "polynomial" else kernel,
+              gamma=1 if kernel == "polynomial" else 1 / (2 * 0.8 ** 2),
               coef0=1, degree=2, class_weight=cw, tol=1e-10, shrinking=False).fit(X, y, sample_weight=sw)
     np.testing.assert_allclose(m.decision_function(Z), ref.decision_function(Z), atol=2e-4, rtol=1e-5)
     assert np.array_equal(m.predict(Z), ref.predict(Z))
@@ -100,32 +100,32 @@ def test_weighted_reference(kernel, C):
 
 
 def test_weighted_two_points():
-    m = WeightedSVM(C=0.3).fit([[-1.], [1.]], [-1, 1], sample_weight=[1., 2.])
+    m = WeightedSVM(C=0.3).fit([[-1.0], [1.0]], [-1, 1], sample_weight=[1.0, 2.0])
     np.testing.assert_allclose(m.alpha_, [0.3, 0.3])
     np.testing.assert_allclose(m.intercept_, 0.4)
     assert abs(m.primal_dual_gap_) < 1e-12
 
 
 def test_weighted_coincident_points():
-    m = WeightedSVM(C=1).fit([[0.], [0.]], [-1, 1], sample_weight=[1, 2])
-    np.testing.assert_allclose(m.decision_function([[0.]]), 1)
+    m = WeightedSVM(C=1).fit([[0.0], [0.0]], [-1, 1], sample_weight=[1, 2])
+    np.testing.assert_allclose(m.decision_function([[0.0]]), 1)
     assert abs(m.primal_dual_gap_) < 1e-12
 
 
 def test_joint_zero_cost():
-    m = CrammerSingerSVM().fit([[0.], [1.], [2.]], [0, 1, 2], cost=np.zeros((3, 3)))
+    m = CrammerSingerSVM().fit([[0.0], [1.0], [2.0]], [0, 1, 2], cost=np.zeros((3, 3)))
     np.testing.assert_allclose(m.coef_, 0)
     assert abs(m.primal_dual_gap_) < 1e-12
 
 
-@pytest.mark.parametrize('model', [WeightedSVM, CrammerSingerSVM])
-@pytest.mark.parametrize('sw', [[0, 1], [-1, 1], [np.nan, 1], [1]])
+@ pytest.mark.parametrize("model", [WeightedSVM, CrammerSingerSVM])
+@ pytest.mark.parametrize("sw", [[0, 1], [-1, 1], [np.nan, 1], [1]])
 def test_invalid_weights(model, sw):
     with pytest.raises(ValueError):
         model().fit([[0], [1]], [0, 1], sample_weight=sw)
 
 
-@pytest.mark.parametrize('L', [np.ones((2, 2)), [[0, -1], [1, 0]], [[0, 1], [1, np.nan]]])
+@ pytest.mark.parametrize("L", [np.ones((2, 2)), [[0, -1], [1, 0]], [[0, 1], [1, np.nan]]])
 def test_invalid_cost(L):
     with pytest.raises(ValueError):
         CrammerSingerSVM().fit([[0], [1]], [0, 1], cost=L)

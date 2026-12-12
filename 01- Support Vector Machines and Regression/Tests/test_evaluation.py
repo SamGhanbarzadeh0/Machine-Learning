@@ -20,7 +20,7 @@ import report_evaluation as report
 from svgplot import regression_svg
 
 
-@pytest.mark.parametrize("degree", [0, -1, 1.5, None])
+@ pytest.mark.parametrize("degree", [0, -1, 1.5, None])
 def test_homogeneous_degree(degree):
     with pytest.raises(ValueError):
         center_embedding([1, 2], [[2, 1]], "polynomial", degree=degree, homogeneous=True)
@@ -32,15 +32,15 @@ def test_quadratic_inner_product():
     np.testing.assert_allclose(Z @ Z.T, (X @ X.T) ** 2, atol=1e-13)
 
 
-@pytest.mark.parametrize("strategy", ["ovo", "ovr"])
-@pytest.mark.parametrize("label", [None, np.nan, np.inf])
+@ pytest.mark.parametrize("strategy", ["ovo", "ovr"])
+@ pytest.mark.parametrize("label", [None, np.nan, np.inf])
 def test_multiclass_labels(strategy, label):
     with pytest.raises(ValueError):
         MultiClassSVM(strategy).fit([[-1], [0], [1]], [0, label, 1])
 
 
-@pytest.mark.parametrize("model", [BinarySVM, EpsilonSVR, LeastSquaresLinearClassifier])
-@pytest.mark.parametrize("value", [np.nan, np.inf])
+@ pytest.mark.parametrize("model", [BinarySVM, EpsilonSVR, LeastSquaresLinearClassifier])
+@ pytest.mark.parametrize("value", [np.nan, np.inf])
 def test_prediction_finite(model, value):
     fitted = model().fit([[-1], [1]], [-1, 1])
     with pytest.raises(ValueError):
@@ -61,10 +61,10 @@ def test_baseline_inputs():
         fitted.predict([[1, 2]])
 
 
-@pytest.mark.parametrize("model", [NuSVC, NuSVR])
-@pytest.mark.parametrize("kernel", ["linear", "rbf", "polynomial"])
+@ pytest.mark.parametrize("model", [NuSVC, NuSVR])
+@ pytest.mark.parametrize("kernel", ["linear", "rbf", "polynomial"])
 def test_nu_sparse_prediction(model, kernel):
-    X = np.array([[-3.], [-2.], [-1.], [1.], [2.], [3.]])
+    X = np.array([[-3.0], [-2.0], [-1.0], [1.0], [2.0], [3.0]])
     m = model(kernel=kernel).fit(X, [-1, -1, -1, 1, 1, 1])
     Z = np.linspace(-4, 4, 20)[:, None]
     expected = kernel_matrix(Z, X, kernel, 1.0, 2) @ m.dual_coef_ + m.intercept_
@@ -77,7 +77,7 @@ def test_empty_nu_support():
     np.testing.assert_allclose(m.predict([[1], [2]]), [2, 2])
 
 
-@pytest.mark.parametrize("q", [-0.1, 1.1, np.nan])
+@ pytest.mark.parametrize("q", [-0.1, 1.1, np.nan])
 def test_quantile_bounds(q):
     with pytest.raises(ValueError):
         report.quantile([1, 2], q)
@@ -91,7 +91,7 @@ def test_quantile_values():
     assert report.quantile([0, 1, 2, 3], 0.25) == 0.75
 
 
-@pytest.mark.parametrize("fn", [confusion_matrix, report.confusion_by_class])
+@ pytest.mark.parametrize("fn", [confusion_matrix, report.confusion_by_class])
 def test_unknown_confusion_label(fn):
     with pytest.raises(ValueError):
         fn([0, 1], [0, 2], [0, 1])
@@ -112,15 +112,15 @@ def test_regression_metrics():
     assert "adjusted_r2_note" in r
 
 
-@pytest.mark.parametrize("solver", [solve_lp_2d, solve_qp_2d])
-@pytest.mark.parametrize("kwargs", [{"A": [[np.nan, 0]], "b": [1]}, {"lb": [0, np.inf]}, {"Aeq": [1, 0], "beq": np.nan}])
+@ pytest.mark.parametrize("solver", [solve_lp_2d, solve_qp_2d])
+@ pytest.mark.parametrize("kwargs", [{"A": [[np.nan, 0]], "b": [1]}, {"lb": [0, np.inf]}, {"Aeq": [1, 0], "beq": np.nan}])
 def test_optimization_finite(solver, kwargs):
     settings = dict(f=[1, 1], A=[], b=[], lb=[0, 0], ub=[1, 1])
     settings.update(kwargs)
     if solver is solve_qp_2d:
         settings["H"] = [[2, 0], [0, 2]]
     with pytest.raises(ValueError):
-        solver(**settings)
+        solver(** settings)
 
 
 def test_regression_svg_dimension(tmp_path):
@@ -140,7 +140,7 @@ def test_figure_rewrite(tmp_path):
     plt.close(fig)
 
 
-@pytest.mark.parametrize("units", ["", "kg"])
+@ pytest.mark.parametrize("units", ["", "kg"])
 def test_units_and_constant_target(tmp_path, monkeypatch, units):
     labels = []
     annotations = []
