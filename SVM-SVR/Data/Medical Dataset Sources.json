@@ -1,0 +1,75 @@
+{
+  "dataset_policy": "Notebook 06 uses UCI Dermatology and NHANES anthropometric data.",
+  "datasets": {
+    "Dermatology": {
+      "uci_id": 33,
+      "doi": "10.24432/C5FK5P",
+      "task": "six-class classification",
+      "records": 366,
+      "features": 34,
+      "classes": 6,
+      "missing_values": 8,
+      "official_archive": "https://archive.ics.uci.edu/static/public/33/dermatology.zip",
+      "mirror": "https://raw.githubusercontent.com/mikeizbicki/datasets/master/csv/uci/dermatology.data",
+      "expected_filename": "Dermatology.data",
+      "source_page": "https://archive.ics.uci.edu/dataset/33/dermatology",
+      "license": "CC BY 4.0 (UCI dataset record; cite the original dataset)."
+    },
+    "NHANES": {
+      "task": "Body mass regression (kg)",
+      "development": {
+        "source_repository": "https://github.com/sudeepkumarhs/Multidimensional-Data",
+        "source_type": "Third-party CSV derivative; source survey cycle and participant-level independence not established from the CSVs.",
+        "redistribution": "Third-party CSV derivative; redistribution rights have not been verified.",
+        "files": [
+          {
+            "filename": "NHANES/nhanes_adult_female_bmx_2020.csv",
+            "rows": 4221,
+            "url": "https://raw.githubusercontent.com/sudeepkumarhs/Multidimensional-Data/main/nhanes_adult_female_bmx_2020.csv",
+            "git_blob_sha1": "83adef2fdcbcb4dd484851ca6db7f477f9383135",
+            "sha256": "861717768d85df1091fdda19c300630651a5879fbe6308a18f5045200afd6a73"
+          },
+          {
+            "filename": "NHANES/nhanes_adult_male_bmx_2020.csv",
+            "rows": 4081,
+            "url": "https://raw.githubusercontent.com/sudeepkumarhs/Multidimensional-Data/main/nhanes_adult_male_bmx_2020.csv",
+            "git_blob_sha1": "d820fa76bc3ba31cf13bf3d9648464720208fe27",
+            "sha256": "4029dad85660b97f7db9c24eaf032b35e186d81e960216972f5c7a81f56dafd4"
+          }
+        ],
+        "records": 8302,
+        "training_rows": 6641,
+        "heldout_rows": 1661,
+        "target": "BMXWT",
+        "features": [
+          "BMXHT",
+          "BMXARML",
+          "BMXLEG",
+          "BMXARMC",
+          "BMXHIP",
+          "BMXWAIST",
+          "sex"
+        ]
+      },
+      "temporal_evaluation": {
+        "source": "CDC/NCHS NHANES August 2021–August 2023",
+        "source_page": "https://wwwn.cdc.gov/Nchs/Nhanes/Search/DataPage.aspx?Component=Examination&Cycle=2021-2023",
+        "data_base_url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/",
+        "files": [
+          {
+            "filename": "NHANES/External 2021-2023/BMX_L.xpt",
+            "rows": 8860,
+            "sha256": "44440c416d9ad709e8b1708a5975378ab4d5b18edc39eb5015c2ae7186500170"
+          },
+          {
+            "filename": "NHANES/External 2021-2023/DEMO_L.xpt",
+            "rows": 11933,
+            "sha256": "ca4374a158b493b8b0163e1388da21d57a18d1b9cecff2aa4e2fa2bec494fe23"
+          }
+        ],
+        "join_key": "SEQN",
+        "eligible_records": 5879
+      }
+    }
+  }
+}

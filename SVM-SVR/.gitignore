@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+Data/Dermatology.data
+Data/NHANES/*.csv
+Data/NHANES/External 2021-2023/*.xpt
+Results/06- Full NHANES CV Checkpoints/
+*.tmp

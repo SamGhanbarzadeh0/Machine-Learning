@@ -1,0 +1,86 @@
+# Support Vector Machines and Support Vector Regression
+
+Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, and epsilon-insensitive regression. The solvers use sequential minimal optimization and are evaluated on UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
+
+## Mathematical methods
+
+The binary SVM solves the dual problem
+
+$$
+\max_{\alpha}\left[\sum_i\alpha_i-\frac{1}{2}\sum_{i,j}\alpha_i\alpha_j y_i y_j K(x_i,x_j)\right],
+\qquad 0\leq\alpha_i\leq C,\quad \sum_i\alpha_i y_i=0.
+$$
+
+Epsilon-SVR uses the loss $\max(0,|y-f(x)|-\epsilon)$ and a quadratic penalty on the RKHS weight vector. The implementations include linear, polynomial and Gaussian kernels. Small numerical examples examine feature maps, margins, primal-dual agreement and support-vector coefficients.
+
+## Notebooks
+
+| Notebook | Content |
+| --- | --- |
+| [01 - Optimization and duality](Notebooks/01-%20Optimization%20And%20Duality.ipynb) | Linear and quadratic programming, Lagrange duality |
+| [02 - Linear SVM](Notebooks/02-%20Linear%20SVM.ipynb) | Binary SMO, soft margins and regularization |
+| [03 - Kernel SVM](Notebooks/03-%20Kernel%20SVM.ipynb) | Explicit feature maps, Gaussian and polynomial kernels, XOR and rings |
+| [04 - Multiclass SVM](Notebooks/04-%20Multiclass%20SVM.ipynb) | OVO voting and OVR decision scores |
+| [05 - Support vector regression](Notebooks/05-%20Support%20Vector%20Regression.ipynb) | Epsilon-insensitive loss, working-set updates and sample weights |
+| [06 - Medical benchmark](Notebooks/06-%20Medical%20SVM%20And%20SVR%20Benchmark.ipynb) | Classification, regression, numerical diagnostics and temporal evaluation |
+
+The benchmark retains its numerical tables and links to the original PNG and SVG figures in [Figures](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/).
+
+## Dermatology classification
+
+The UCI dataset contains 366 observations, 34 clinical and histopathological predictors, and six diagnostic classes. A class-stratified split (seed 20261123) assigns 219, 72 and 75 observations to training, validation and testing. Eight missing values are handled with training-set medians; standardization also uses training statistics. Validation macro-F1 selects between a linear kernel ($C=0.5$) and a Gaussian kernel ($C=1$, $\sigma=5$). The linear kernel is selected. Development experiments include repeated stratified five-fold CV, nested CV with five outer and three inner folds, and feature ablation.
+
+| Model | Accuracy | Balanced accuracy | Macro-F1 |
+| --- | ---: | ---: | ---: |
+| SVM (OVO) | 94.67% | 93.61% | 0.9373 |
+| SVM (OVR) | 94.67% | 93.89% | 0.9371 |
+| Majority class | 30.67% | 16.67% | 0.0782 |
+
+Both SVMs correctly classify 71 of 75 test observations (Wilson 95% interval: 87.07% to 97.91%). OVR macro-ROC AUC is 0.9896, and macro-average precision is 0.9731. Pityriasis rosea has the lowest recall (0.70).
+
+![Dermatology confusion matrix](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/06-%20Dermatology%20Confusion%20Counts.png)
+
+## NHANES body-weight regression
+
+The development dataset consists of 8,302 rows from two secondary NHANES anthropometry CSVs associated with 2017 to March 2020. Six body measurements and sex predict measured body weight in kilograms; BMI is excluded because it incorporates weight. The fixed row-level split (seed 20261127) contains 6,641 training and 1,661 test rows. The Gaussian SVR uses $C=10$, $\sigma=4$ and $\epsilon=0.05$ on the standardized target. Scaling is fitted within the training partition or training fold. Five-fold sex-stratified development CV uses seed 20261129. The fitted models are also evaluated without refitting on 5,879 eligible adults from the August 2021 to August 2023 survey cycle.
+
+| Evaluation | Model | $R^2$ | MAE (kg) | RMSE (kg) |
+| --- | --- | ---: | ---: | ---: |
+| Held-out test | Epsilon-SVR | 0.9719 | 2.67 | 3.56 |
+| Held-out test | Ridge | 0.9610 | 3.19 | 4.19 |
+| Held-out test | Training mean | -0.0012 | 16.71 | 21.24 |
+| Five-fold CV (pooled) | Epsilon-SVR | 0.9739 | 2.66 | 3.62 |
+| Five-fold CV (pooled) | Ridge | 0.9625 | 3.22 | 4.34 |
+| Temporal evaluation | Epsilon-SVR | 0.9709 | 2.68 | 3.69 |
+| Temporal evaluation | Ridge | 0.9601 | 3.25 | 4.32 |
+
+Across the five folds, SVR MAE is 2.6570 ± 0.0331 kg (mean ± SD). The temporal paired difference in MAE (SVR minus ridge) is -0.5707 kg, with a row-bootstrap 95% interval of [-0.6246, -0.5175] kg. The largest absolute error is 16.83 kg on the held-out test and 81.97 kg on the temporal cohort.
+
+![Temporal observed and predicted weight](Figures/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/06-%20NHANES%20External%20Observed%20Predicted.png)
+
+## Numerical evaluation
+
+All 34 analytical checks, 123 supplementary fits and five full-development CV folds completed successfully. The primary SVR fit reached a KKT residual of $1.39\times10^{-4}$ and a relative primal-dual gap of $6.20\times10^{-6}$. Against scikit-learn 1.6.1, the classifiers agree on 74 of 75 OVO labels and all 75 OVR labels. The SVR predictions differ by an average absolute amount of 5.25 g across the 1,661 test observations.
+
+The [result files](Results/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/) contain full-precision metrics, fold results, sensitivity experiments and reference comparisons. See the [mathematical notes](Specifications/Mathematical_Notes.md) and [evaluation guide](Specifications/SVM-SVR%20Evaluation%20And%20Figure%20Guide.md) for the formulations and metric definitions.
+
+## Running the code
+
+Clone the repository and enter the SVM-SVR directory.
+
+```bash
+git clone https://github.com/SamGhanbarzadeh0/Machine-Learning.git
+cd Machine-Learning/SVM-SVR
+python -m pip install jupyter numpy pandas matplotlib tqdm scikit-learn==1.6.1
+python -m unittest discover -s Tests -v
+jupyter notebook
+```
+
+Run the numbered notebooks in order for the worked examples. Notebook 06 loads the algorithm cells from notebooks 01 to 05 directly, so the earlier examples need not be executed before the benchmark. Run the benchmark from the project directory, or set `SVM_SVR_ROOT` to its absolute path. The loader retrieves the datasets on demand. Each execution writes its results and figures to a separate directory; the full CV can resume from completed folds. The saved reports describe the December 11, 2026 execution.
+
+Dataset sources and file names are listed in [Medical Dataset Sources.json](Data/Medical%20Dataset%20Sources.json). The [UCI Dermatology dataset](https://doi.org/10.24432/C5FK5P) is available under CC BY 4.0. The NHANES development CSVs are obtained from [Multidimensional-Data](https://github.com/sudeepkumarhs/Multidimensional-Data); permission to redistribute the derivative CSVs is unclear. The later [body measures](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BMX_L.htm) and [demographics](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DEMO_L.htm) files come from CDC/NCHS.
+
+### Limitations
+
+The Dermatology test set is small, and there is no compatible external cohort. The NHANES development data lack participant identifiers, and both datasets were examined during model development, so the held-out estimates are exploratory. Anthropometric measurements are correlated with body weight and with one another, which limits interpretation of individual feature effects. The temporal estimates describe complete cases; the examination-weighted statistics are descriptive, and row-bootstrap intervals do not account for the complex survey design.
+
