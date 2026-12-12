@@ -62,7 +62,7 @@ Across the five folds, SVR MAE is 2.6570 ± 0.0331 kg (mean ± SD). The temporal
 
 All 34 analytical checks, 123 supplementary fits and five full-development CV folds completed successfully. The primary SVR fit reached a KKT residual of $1.39\times10^{-4}$ and a relative primal-dual gap of $6.20\times10^{-6}$. Against scikit-learn 1.6.1, the classifiers agree on 74 of 75 OVO labels and all 75 OVR labels. The SVR predictions differ by an average absolute amount of 5.25 g across the 1,661 test observations.
 
-The [result files](Results/06-%20Dermatology%20And%20NHANES%20Runs/20261211T124115Z-ac0c646d/) contain full-precision metrics, fold results, sensitivity experiments and reference comparisons. See the [mathematical notes](Specifications/Mathematical_Notes.md) and [evaluation guide](Specifications/SVM-SVR%20Evaluation%20And%20Figure%20Guide.md) for the formulations and metric definitions.
+See the [mathematical notes](Specifications/Mathematical_Notes.md) and [evaluation guide](Specifications/SVM-SVR%20Evaluation%20And%20Figure%20Guide.md) for the formulations and metric definitions.
 
 ## Running the code
 
