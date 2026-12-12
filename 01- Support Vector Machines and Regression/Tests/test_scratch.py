@@ -144,7 +144,12 @@ class AdditionalTests(unittest.TestCase):
 
     def test_explicit_feature_maps(self):
         self.assertEqual(linear_map_3d([1, 2]), (1, 2, 8))
-        self.assertEqual(quadratic_map_3d([1, 2]), (1, 4, 4))
+        self.assertEqual(quadratic_map_3d([1, 2]), (1, 4, 2 * math.sqrt(2)))
+        x, z = [1, 2], [-3, 4]
+        self.assertAlmostEqual(
+            sum(a * b for a, b in zip(quadratic_map_3d(x), quadratic_map_3d(z))),
+            sum(a * b for a, b in zip(x, z)) ** 2
+        )
         embedded = center_embedding(
             [1, 2], [[2, 1]], kind="polynomial", degree=2, homogeneous=True
         )
