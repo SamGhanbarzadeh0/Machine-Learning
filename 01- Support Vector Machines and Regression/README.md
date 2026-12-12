@@ -1,4 +1,4 @@
-# Support Vector Machines and Support Vector Regression
+# Support Vector Machines and Regression
 
 Python implementations of linear and kernel support vector machines, one-vs-one and one-vs-rest classification, and epsilon-insensitive regression. The solvers use sequential minimal optimization and are evaluated on UCI Dermatology and NHANES anthropometric data. The medical benchmark compares predictions with scikit-learn under matching model parameters and data partitions.
 
@@ -42,7 +42,7 @@ Both SVMs correctly classify 71 of 75 test observations (Wilson 95% interval: 87
 
 ## NHANES body-weight regression
 
-The development dataset consists of 8,302 rows from two secondary NHANES anthropometry CSVs associated with 2017 to March 2020. Six body measurements and sex predict measured body weight in kilograms; BMI is excluded because it incorporates weight. The fixed row-level split (seed 20261127) contains 6,641 training and 1,661 test rows. The Gaussian SVR uses $C=10$, $\sigma=4$ and $\epsilon=0.05$ on the standardized target. Scaling is fitted within the training partition or training fold. Five-fold sex-stratified development CV uses seed 20261129. The fitted models are also evaluated without refitting on 5,879 eligible adults from the August 2021 to August 2023 survey cycle.
+The development dataset consists of 8,302 rows from two secondary NHANES anthropometry CSVs whose original survey cycle has not been established. Six body measurements and sex predict measured body weight in kilograms; BMI is excluded because it incorporates weight. The fixed row-level split (seed 20261127) contains 6,641 training and 1,661 test rows. The Gaussian SVR uses $C=10$, $\sigma=4$ and $\epsilon=0.05$ on the standardized target. Scaling is fitted within the training partition or training fold. Five-fold sex-stratified development CV uses seed 20261129. The fitted models are also evaluated without refitting on 5,879 eligible adults from the August 2021 to August 2023 survey cycle.
 
 | Evaluation | Model | $R^2$ | MAE (kg) | RMSE (kg) |
 | --- | --- | ---: | ---: | ---: |
@@ -66,11 +66,11 @@ The [result files](Results/06-%20Dermatology%20And%20NHANES%20Runs/20261211T1241
 
 ## Running the code
 
-Clone the repository and enter the SVM-SVR directory.
+Clone the repository and enter the project directory.
 
 ```bash
 git clone https://github.com/SamGhanbarzadeh0/Machine-Learning.git
-cd Machine-Learning/SVM-SVR
+cd "Machine-Learning/01- Support Vector Machines and Regression"
 python -m pip install jupyter numpy pandas matplotlib tqdm scikit-learn==1.6.1
 python -m unittest discover -s Tests -v
 jupyter notebook
